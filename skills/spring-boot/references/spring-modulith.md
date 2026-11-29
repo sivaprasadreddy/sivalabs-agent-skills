@@ -77,13 +77,28 @@ Follow these principles when using Spring Modulith:
     import org.springframework.modulith.ApplicationModule;
     ```
   
-- Enable access to domain models as NamedInterfaces by creating `package-info.java` inside `shared` package as follows:
+- Keep all core domain classes in the module's `domain` package in a flat structure (no `models/`, `exceptions/` sub-packages).
+  Expose only the domain classes that other modules need (Commands, Results, Value Objects, Exceptions, Events, etc.)
+  by making them `public` and annotating each type with `@NamedInterface("modulename-public-api")`:
     ```java
-    @NamedInterface("modulename-models")
-    package dev.sivalabs.projectname.modulename.domain.models;
-    
+    package dev.sivalabs.projectname.users.domain;
+
     import org.springframework.modulith.NamedInterface;
+
+    @NamedInterface("users-public-api")
+    public record CreateUserCmd(String name, String email) {}
     ```
+    ```java
+    package dev.sivalabs.projectname.users.domain;
+
+    import org.springframework.modulith.NamedInterface;
+
+    @NamedInterface("users-public-api")
+    public class UserNotFoundException extends RuntimeException {
+        public UserNotFoundException(String message) { super(message); }
+    }
+    ```
+  Do NOT annotate the `domain` package itself (`package-info.java`) with `@NamedInterface`, as that would expose every public class in the package.
   
 - Make JPA entities, Repositories, Mappers as package-protected visibility (non-public).
 - Create a `{Module}API.java` in the module's root package to expose only public API method and delegate the logic to services.

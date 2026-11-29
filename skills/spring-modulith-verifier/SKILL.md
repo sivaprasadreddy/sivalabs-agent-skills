@@ -22,11 +22,7 @@ dev.sivalabs.projectname/
 ├── users/                           # Users module (bounded context)
 │   ├── config/                      # Users module-specific config
 │   ├── domain/                      # Domain logic
-│   │   ├── models/                  # Domain models
-│   │   │   ├── package-info.java
-│   │   ├── exceptions/              # Domain custom Exception classes
-│   │   │   ├── package-info.java
-│   │   ├── {entities, repositories, mappers, services}
+│   │   ├── {models, exceptions, entities, repositories, mappers, services}  # Flat, no sub-packages
 │   ├── api/                        # REST API layer
 │   │   ├── {controllers, DTOs}      # REST controllers, Request, Response payload DTOs
 │   └── UsersAPI.java                # Module's public API (facade)
@@ -50,13 +46,14 @@ Explanation of the above package structure:
 
     - **config/**: Module-specific configuration classes annotated with `@Configuration` for beans, properties, or third-party integrations relevant only to this module.
 
-    - **domain/**: Core business logic layer containing:
-        - **models/**: Domain model classes (Command, Query objects, Enums, Value Objects, Result objects, etc) representing business concepts (not JPA entities). These are pure Java objects that encapsulate business rules.
-        - **exceptions/**: Domain specific custom Exception classes.
-        - **entities**: JPA entity classes annotated with `@Entity` that map to database tables. These should not be `public` to prevent direct instantiation and ensure encapsulation.
-        - **repositories**: Spring Data JPA repository interfaces extending `JpaRepository` or `CrudRepository` for data access. These should not be `public`.
-        - **mappers**: Mapper classes/interfaces (e.g., MapStruct mappers) for converting between entities, domain models, and DTOs. These should not be `public`.
-        - **services**: Service classes annotated with `@Service` containing business logic, converting beans using mappers, transaction management, and orchestration of repository calls.
+    - **domain/**: Core business logic layer. Keep all domain classes directly in the `domain` package in a **flat structure** (no `models/`, `exceptions/`, `entities/`, etc. sub-packages). It contains:
+        - **Domain models**: Command, Query objects, Enums, Value Objects, Result objects, etc. representing business concepts (not JPA entities). These are pure Java objects that encapsulate business rules.
+        - **Exceptions**: Domain specific custom Exception classes.
+        - **Entities**: JPA entity classes annotated with `@Entity` that map to database tables. These should not be `public` to prevent direct instantiation and ensure encapsulation.
+        - **Repositories**: Spring Data JPA repository interfaces extending `JpaRepository` or `CrudRepository` for data access. These should not be `public`.
+        - **Mappers**: Mapper classes/interfaces (e.g., MapStruct mappers) for converting between entities, domain models, and DTOs. These should not be `public`.
+        - **Services**: Service classes annotated with `@Service` containing business logic, converting beans using mappers, transaction management, and orchestration of repository calls.
+        - **Public API types**: Domain classes that other modules need (e.g., Commands, Results, Value Objects, Exceptions, Events) must be `public` and annotated with `@NamedInterface("modulename-public-api")` (e.g., `@NamedInterface("users-public-api")`) so that other modules can access them. All other domain classes remain package-private.
 
     - **api/**: REST API layer containing:
         - **controllers**: REST controller classes annotated with `@RestController` that handle HTTP requests, validate input, and delegate to services.

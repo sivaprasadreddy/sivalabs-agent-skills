@@ -228,7 +228,7 @@ class UserEntity extends BaseEntity {
 
 ### Example: UserRepository
 
-**File:** `users/domain/repositories/UserRepository.java`
+**File:** `users/domain/UserRepository.java`
 
 ```java
 interface UserRepository extends JpaRepository<UserEntity, UserId> {
