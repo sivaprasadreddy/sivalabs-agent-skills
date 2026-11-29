@@ -1,20 +1,12 @@
 # Spring Business Logic Layer
 
-- [Key principles](#key-principles)
-- [DomainEvent](#domaineventjava)
-- [SpringEventPublisher](#springeventpublisher)
-- [Example UserService](#example-userservice)
-
 ## Key principles
 
 Follow these principles when creating Spring Service layer components:
 
-- Create service classes that perform a Unit Of Work
-- Use `@Transactional` for all write operations
 - Use `@Transactional(readOnly = true)` for all read operations
-- Create dedicated Command and Query objects for service method inputs
-- Create dedicated Result objects for service method outputs
-- Follow naming conventions of `XCmd`, `XQuery` and `XResult`
+- Create dedicated Command (`XCmd`) and Query (`XQuery`) objects for service method inputs
+- Create dedicated Result (`XResult`) objects for service method outputs
 - Create a marker interface `DomainEvent` and all Domain event classes should extend `DomainEvent`
 - Create an event publisher class `SpringEventPublisher` to publish domain events that extend `DomainEvent` interface
 
@@ -105,30 +97,4 @@ public class UserService {
 
 ```java
 public record UserCreated(String email, String firstName, String lastName) implements DomainEvent {}
-```
-
-**ViewModel Example:**
-
-```java
-public record UserVM(
-    String id,
-    String fullName,
-    String email,
-    String role) {}
-```
-
-**Mapper Example:**
-
-```java
-@Component
-class UserMapper {
-    UserVM toUserVM(UserEntity user) {
-        return new UserVM(
-            user.getId().id(),
-            user.getFullName(),
-            user.getEmail(),
-            user.getRole().name()
-        );
-    }
-}
 ```

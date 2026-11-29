@@ -1,7 +1,5 @@
 # Spring Boot Docker Compose Support for Development
 
-This guide provides instructions on how to use Spring Boot Docker Compose support for local development. 
-
 ## Add Maven Dependency
 
 ```xml
@@ -20,7 +18,7 @@ This guide provides instructions on how to use Spring Boot Docker Compose suppor
 ```yaml
 services:
   postgres:
-    image: 'postgres:18-alpine'
+    image: 'postgres:19-alpine'
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -44,7 +42,7 @@ services:
 ```yaml
 services:
   grafana-lgtm:
-    image: 'grafana/otel-lgtm:0.17.0'
+    image: 'grafana/otel-lgtm:0.41.2'
     ports:
       - '3000:3000'
       - '4317:4317'
@@ -56,7 +54,7 @@ services:
 ```yaml
 services:
   mailpit:
-    image: axllent/mailpit:v1.29
+    image: axllent/mailpit:v1.34
     ports:
       - "1025:1025"
       - "8025:8025"

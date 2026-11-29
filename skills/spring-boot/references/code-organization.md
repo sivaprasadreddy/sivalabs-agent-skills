@@ -12,7 +12,7 @@ dev.sivalabs.projectname/
 ├── users/                           # Users module (bounded context)
 │   ├── config/                      # Users module-specific config
 │   ├── domain/                      # Domain logic
-│   │   ├── {models, exceptions, entities, repositories, mappers, services}  # Flat, no sub-packages
+│   │   ├── *.java                   # Models, exceptions, entities, repositories, mappers, services (flat, no sub-packages)
 │   ├── api/                         # REST API layer
 │   │   ├── {controllers, DTOs}      # REST controllers, Request, Response payload DTOs
 │   └── UsersAPI.java                # Module's public API (facade)
@@ -28,33 +28,15 @@ dev.sivalabs.projectname/
 
 Explanation of the above package structure:
 
-- **Application.java**: The main Spring Boot entry point class annotated with `@SpringBootApplication`. Contains the `main()` method that bootstraps the application.
-
 - **shared/**: Contains cross-cutting concerns and utilities shared across multiple modules (e.g., common utilities, shared DTOs, base classes, custom annotations).
+- **{module}/** (e.g., users/, catalog/, orders/): Each business module represents a bounded context.
 
-- **{module}/** (e.g., users/, catalog/, orders/): Each business module represents a bounded context and contains:
+  - **domain/**: Keep all domain classes directly in the `domain` package in a **flat structure** (no `models/`, `exceptions/`, `entities/`, etc. sub-packages).
+      - **Domain models** (Commands, Queries, Value Objects, Results, Enums) are pure Java objects, separate from JPA entities.
+      - **Entities, Repositories and Mappers** must not be `public`.
+      - **Public API types** needed by other modules are `public` and annotated with `@NamedInterface` (see [spring-modulith.md](spring-modulith.md)). All other domain classes remain package-private.
 
-  - **config/**: Module-specific configuration classes annotated with `@Configuration` for beans, properties, or third-party integrations relevant only to this module.
-
-  - **domain/**: Core business logic layer. Keep all domain classes directly in the `domain` package in a **flat structure** (no `models/`, `exceptions/`, `entities/`, etc. sub-packages). It contains:
-      - **Domain models**: Command, Query objects, Enums, Value Objects, Result objects, etc. representing business concepts (not JPA entities). These are pure Java objects that encapsulate business rules.
-      - **Exceptions**: Domain specific custom Exception classes.
-      - **Entities**: JPA entity classes annotated with `@Entity` that map to database tables. These should not be `public` to prevent direct instantiation and ensure encapsulation.
-      - **Repositories**: Spring Data JPA repository interfaces extending `JpaRepository` or `CrudRepository` for data access. These should not be `public`.
-      - **Mappers**: Mapper classes/interfaces (e.g., MapStruct mappers) for converting between entities, domain models, and DTOs. These should not be `public`.
-      - **Services**: Service classes annotated with `@Service` containing business logic, converting beans using mappers, transaction management, and orchestration of repository calls.
-      - **Public API types**: Domain classes that other modules need (e.g., Commands, Results, Value Objects, Exceptions, Events) must be `public` and annotated with `@NamedInterface("modulename-public-api")` (e.g., `@NamedInterface("users-public-api")`) so that other modules can access them. All other domain classes remain package-private.
-
-  - **api/**: REST API layer containing:
-    - **controllers**: REST controller classes annotated with `@RestController` that handle HTTP requests, validate input, and delegate to services.
-    - **DTOs**: Data Transfer Objects including request payloads (data coming from clients) and response payloads (data sent to clients).
-
-  - **{Module}API.java**: A facade class that serves as the module's public API, delegating calls to services, exposing only what other modules should access while hiding internal implementation details.
-
-- **config/**: Global application-wide configuration classes including:
-  - **WebMvcConfig.java**: MVC configuration (CORS, interceptors, formatters).
-  - **SecurityConfig.java**: Spring Security configuration for authentication and authorization.
-  - **GlobalExceptionHandler.java**: Centralized exception handling using `@RestControllerAdvice` for consistent error responses.
+  - **{Module}API.java**: A facade that is the module's public API, delegating to services and hiding internal implementation details.
 
 
 ### Naming Conventions
@@ -68,7 +50,4 @@ Explanation of the above package structure:
 | **DTOs**              | `*Dto`               | `UserDto`, `AddressDto`                                     |
 | **HTTP Request**      | `*Request`           | `CreateUserRequest`, `CreateAddressRequest`                 |
 | **HTTP Response**     | `*Response`          | `CreateUserResponse`, `CreateAddressResponse`               |
-| **Repositories**      | `*Repository`        | `UserRepository`, `AddressBookRepository`                   |
-| **Services**          | `*Service`           | `UserService`, `AddressBookService`                         |
-| **Domain Exceptions** | `*Exception`         | `InvalidUserCreationException`, `UserCancellationException` |
 | **Module API**        | `*API`               | `UsersAPI`                                                  |

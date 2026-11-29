@@ -1,23 +1,19 @@
 # Maven Configuration for Spring Boot Project
 
-This guide provides instructions on how to configure a Maven project for a Spring Boot application.
-
 ## Key principles
 
-Follow these principles when using the Maven build tool for a Spring Boot application:
-
-- Configure `spotless-maven-plugin` to automatically format the code and verify whether code is formatted correctly or not.
-- Configure `jacoco-maven-plugin` to ensure tests are written meeting the desired code coverage level.
-- Configure `git-commit-id-maven-plugin` to be able to expose the running code git commit information via Actuator.
-- Configure `spring-boot-maven-plugin` to add build info to Actuator /info endpoint and specify default image name while building a Docker image using Paketo Buildpacks.  
+- `spotless-maven-plugin`: format with Palantir Java Format; fail the build on unformatted code
+- `jacoco-maven-plugin`: enforce minimum 80% line coverage
+- `git-commit-id-maven-plugin`: expose git commit info via Actuator
+- `spring-boot-maven-plugin`: add build info to Actuator `/info` and set the Buildpacks image name
 
 ## pom.xml configuration
 
 ```xml
 <properties>
-    <spotless.version>3.2.0</spotless.version>
-    <palantir-java-format.version>2.85.0</palantir-java-format.version>
-    <jacoco-maven-plugin.version>0.8.14</jacoco-maven-plugin.version>
+    <spotless.version>3.12.0</spotless.version>
+    <palantir-java-format.version>2.103.0</palantir-java-format.version>
+    <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
     <jacoco.minimum.coverage>80%</jacoco.minimum.coverage>
     <dockerImageName>{dockerhub_username}/${project.artifactId}</dockerImageName>
 </properties>
@@ -111,6 +107,7 @@ Follow these principles when using the Maven build tool for a Spring Boot applic
             <version>${spotless.version}</version>
             <configuration>
                 <java>
+                    <shortenFullyQualifiedTypes/>
                     <importOrder/>
                     <removeUnusedImports/>
                     <formatAnnotations/>

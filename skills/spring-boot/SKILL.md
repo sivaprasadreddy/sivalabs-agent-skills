@@ -3,7 +3,7 @@ name: spring-boot-skill
 description: >
   Build Spring Boot 4.x applications following the best practices. 
   Use this skill:
-    * When developing Spring Boot applications using Spring MVC, Spring Data JPA, Spring Modulith, Spring Security
+    * When developing Spring Boot applications using Spring MVC, Spring Data JPA, Spring Modulith
     * To create recommended Spring Boot package structure
     * To implement REST APIs, entities/repositories, service layer, modular monoliths
     * To use Thymeleaf view templates for building web applications
@@ -11,12 +11,12 @@ description: >
     * To write ArchUnit tests for testing architecture
     * To configure the recommended plugins and configurations to improve code quality, and testing while using Maven.
     * To use Spring Boot's Docker Compose support for local development
-    * To create Taskfile for easier execution of common tasks while working with a Spring Boot application
 ---
 
 # Spring Boot Skill
 
-Apply the practices below when developing Spring Boot applications. Read the linked reference only when working on that area.
+Apply the practices below when developing Spring Boot applications. 
+Read the linked reference only when working on that area.
 
 ## Maven pom.xml Configuration
 
@@ -55,7 +55,3 @@ To write tests for testing the architecture using ArchUnit, refer [references/ar
 
 ## Spring Boot Docker Compose Support
 To use Docker Compose support for local development, refer [references/spring-boot-docker-compose.md](references/spring-boot-docker-compose.md).
-
-## Taskfile
-
-Use [references/taskfile.md](references/taskfile.md) for easier commands execution.

@@ -3,7 +3,6 @@
 ## Test data setup
 - Prefer using real services via Testcontainers instead of mocks
 - **Prefer SQL fixtures.** Put them in `src/test/resources/test-data.sql` and add `@Sql("classpath:/test-data.sql")` at class level so they load before every test method (the default `BEFORE_TEST_METHOD` phase).
-- Keep fixtures deterministic and independent of test order.
 - **For programmatic setup**, call exposed Services or ModuleAPI classes, not Repositories. That way setup follows business rules and module boundaries.
 - **Avoid `JdbcTemplate` / `JdbcClient` / `TransactionTemplate` for fixture SQL** unless absolutely necessary. They couple tests to internals. This rule doesn't apply when the JDBC call is itself the behavior under test.
 
@@ -50,11 +49,7 @@ class UserControllerTests extends BaseIT {
 
 ## Testing Web Application with MockMvcTester
 
-Follow these principles when testing Spring Boot Web MVC controllers with MockMvcTester:
-
-- Use `MockMvcTester` for AssertJ-style fluent assertions instead of `MockMvc`
-- Use `@WebMvcTest` for slice tests that focus on a single controller
-- Use `@SpringBootTest` with `@AutoConfigureMockMvc` for integration tests
+Use `MockMvcTester` for AssertJ-style fluent assertions instead of `MockMvc`.
 
 ### Migrating from MockMvc
 
@@ -69,18 +64,6 @@ MockMvcTester mockMvcTester;
 @PostConstruct
 void setUp() {
     mockMvcTester = MockMvcTester.create(mockMvc);
-}
-```
-
-### Basic test structure
-
-Simple single-statement assertions:
-
-```java
-@Test
-void shouldRenderHomePage() {
-    assertThat(mockMvcTester.get().uri("/home"))
-        .hasStatusOk();
 }
 ```
 

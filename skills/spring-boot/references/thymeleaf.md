@@ -1,32 +1,4 @@
 # Thymeleaf
-To build a Spring Boot web application using Thymeleaf views, follow the below-mentioned steps: 
-
-## Add Thymeleaf Starter
-
-```xml
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-thymeleaf</artifactId>
-</dependency>
-```
-
-Use Thymeleaf HTML namespace as follows:
-
-```html
-<!DOCTYPE html>
-<html lang="en"
-      xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Page Title</title>
-</head>
-<body>
-<div>
-    <h1 th:text="${modelAttribute}">Placeholder Text</h1>
-</div>
-</body>
-</html>
-```
 
 ## Add Thymeleaf Layout Dialect
 
@@ -112,23 +84,11 @@ Use Security namespace as follows:
 </html>
 ```
 
-Use `sec:authorize` attribute to check authentication status and role check:
+Use `sec:authorize` to check authentication status and roles:
 
 ```html
-<div sec:authorize="isAnonymous()">
-    Content to show for unauthenticated user
-</div>
-
-<div sec:authorize="isAuthenticated()">
-    Content to show for authenticated user
-</div>
-
 <div sec:authorize="hasRole('ADMIN')">
     Content to show for authenticated user with ADMIN ROLE
-</div>
-
-<div sec:authorize="hasAnyRole('USER', 'ADMIN')">
-    Content to show for authenticated user with either USER or ADMIN ROLE
 </div>
 ```
 

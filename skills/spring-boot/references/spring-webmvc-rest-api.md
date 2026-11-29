@@ -1,11 +1,5 @@
 # Spring WebMVC REST APIs
 
-- [Key principles](#key-principles)
-- [Converter for PathVariable/RequestParam](#converter-for-pathvariablerequestparam-binding)
-- [Value objects in request body](#binding-primitives-to-request-bodies-with-value-objects)
-- [Global Exception Handler](#global-exception-handler)
-- [Error response examples](#error-response-examples)
-
 ## Key principles
 
 Follow these principles when creating REST APIs with Spring Web MVC:
@@ -14,10 +8,7 @@ Follow these principles when creating REST APIs with Spring Web MVC:
 - Use `tools.jackson.databind.json.JsonMapper` instead of `com.fasterxml.jackson.databind.ObjectMapper`
 - Use **converters** to bind `@PathVariable` and `@RequestParam` to Value Objects
 - Use **Jackson** for `@RequestBody` binding to Request Objects with Value Object properties
-- Validate with `@Valid` annotation
-- Return appropriate HTTP status codes
-- Delegate to services for business logic execution
-- Implement Global Exception Handler using `@RestControllerAdvice` and return `ProblemDetails` type response
+- Implement Global Exception Handler using `@RestControllerAdvice` and return `ProblemDetail` type response
 
 ### Converter for PathVariable/RequestParam Binding
 
@@ -35,13 +26,9 @@ public class StringToUserIdConverter implements Converter<String, UserId> {
 }
 ```
 
-This allows Spring MVC to automatically convert path variables like `/{userId}` from String to `UserId`:
-
 ```java
 @GetMapping("/{userId}")
-ResponseEntity<UserVM> findUserById(@PathVariable UserId userId) {
-    // userId is already an UserId object, not a String
-}
+ResponseEntity<UserVM> findUserById(@PathVariable UserId userId) { ... }
 ```
 
 ### Binding primitives to Request Bodies with Value Objects
@@ -82,26 +69,10 @@ record CreateUserRequest(
 }
 ```
 
-Spring MVC will automatically bind the `userId` property from the JSON payload to `UserId` object.
-
-```json
-{
-  "userId": "ABSHDJFSD",
-  "property-1": "value-1",
-  "property-n": "value-n"
-}
-```
-
 ### Global Exception Handler
-Create a centralized exception handler that returns **ProblemDetail** responses.
 
-Create a class `GlobalExceptionHandler` by following the following key principles:
-
-- Use `@RestControllerAdvice`
 - Extend `ResponseEntityExceptionHandler`
 - Return `ProblemDetail` for RFC 7807 compliance
-- Map different exceptions to appropriate HTTP status codes
-- Include validation errors in response
 - Hide internal details in production
 
 ### Example: GlobalExceptionHandler
@@ -194,7 +165,7 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 }
 ```
 
-#### Error Response Examples
+#### Error Response Example
 
 **Validation Error (400):**
 ```json
@@ -207,42 +178,5 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     "Title is required",
     "Email must be valid"
   ]
-}
-```
-
-**Domain Exception (400):**
-```json
-{
-  "type": "about:blank",
-  "title": "Bad Request",
-  "status": 400,
-  "detail": "Cannot update user details",
-  "errors": [
-    "Email is already exist"
-  ]
-}
-```
-
-**Resource Not Found (404):**
-```json
-{
-  "type": "about:blank",
-  "title": "Resource Not Found",
-  "status": 404,
-  "detail": "User not found with id: ABC123",
-  "errors": [
-    "User not found with id: ABC123"
-  ]
-}
-```
-
-**Internal Server Error (500):**
-```json
-{
-  "type": "about:blank",
-  "title": "Internal Server Error",
-  "status": 500,
-  "detail": "An unexpected error occurred",
-  "timestamp": "2024-01-15T10:30:00Z"
 }
 ```

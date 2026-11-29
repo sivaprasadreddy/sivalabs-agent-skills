@@ -1,32 +1,16 @@
 # Spring Data JPA
 
-- [Key principles](#key-principles)
-- [Configure Spring Data JPA properties](#configure-spring-data-jpa-properties)
-- [IdentityGenerator (TSID)](#identitygenerator)
-- [Value Object for Primary Key](#value-object-for-primary-key)
-- [JPA Auditing](#use-jpa-auditing-support)
-- [AssertUtil](#assertutil-class-to-validate-input-parameters)
-- [Example entity](#example-jpa-entity-class)
-- [Example repository](#example-userrepository)
-
 ## Key principles
 
 Follow these principles when using Spring Data JPA:
 
 - Create `BaseEntity` for audit fields(`createdAt`, `updatedAt`) and extend all entities from it
 - Create a Value Object to represent the primary key and use `@EmbeddedId` annotation
-- Create a **protected no-arg constructor** for JPA
-- Create a **public constructor** with all required fields
-- Validate state and throw exceptions for invalid inputs
 - Explicitly define **table names** for all entities
 - Explicitly define **column names** for all fields
-- Use **enum types** for enum fields and `@Enumerated(EnumType.STRING)` annotation
 - For logically related fields, create a Value Object to represent them
-- When using value objects, embed them with `@Embedded` and `@AttributeOverrides`
-- Add **domain methods** that operate on entity state
-- Use **optimistic locking** with `@Version`
+- Use **optimistic locking** with `@Version` (declared in `BaseEntity`)
 - Create repositories **only for aggregate roots**
-- Use `@Query` with **JPQL** for custom queries
 - Prefer **meaningful method names** over long Spring Data JPA finder methods
 - Use **constructor expressions** or **Projections** for read operations
 - Use **default methods** for convenience operations
@@ -56,19 +40,7 @@ To use TSID, add the following dependency:
 </dependency>
 ```
 
-Use TSID to generate IDs as follows:
-
-```java
-import io.hypersistence.tsid.TSID;
-
-public class IdGenerator {
-    private IdGenerator() {}
-
-    public static String generateString() {
-        return TSID.Factory.getTsid().toString();
-    }
-}
-```
+Generate IDs in an `IdGenerator` utility using `TSID.Factory.getTsid().toString()`.
 
 ## Value Object for Primary Key
 
@@ -91,10 +63,6 @@ public record UserId(String id) {
 ```
 
 ## Use JPA Auditing Support
-
-- Add `@CreatedDate` and `@LastModifiedDate` annotations to your `BaseEntity` class.
-- Add `@EntityListeners(AuditingEntityListener.class)` to your `BaseEntity` class.
-- Create a Spring `@Configuration` class and add `@EnableJpaAuditing` annotation.
 
 **File:** `BaseEntity.java`
 
@@ -149,28 +117,13 @@ public class JpaConfig {
 }
 ```
 
-### AssertUtil class to validate input parameters
-Create a `AssertUtil` class with static methods to validate input parameters.
-
-```java
-public class AssertUtil {
-    private AssertUtil() {}
-
-    public static <T> T requireNotNull(T obj, String message) {
-        if (obj == null)
-            throw new IllegalArgumentException(message);
-        return obj;
-    }
-}
-```
-
 ### Example JPA Entity Class
 While Creating a new JPA entity class, extend it from `BaseEntity`:
 
 ```java
 import jakarta.persistence.*;
 
-import java.time.Instant;
+import java.util.Objects;
 
 @Entity
 @Table(name = "users")
@@ -204,9 +157,9 @@ class UserEntity extends BaseEntity {
                        //...
                        Role role
                        ) {
-        this.id = AssertUtil.requireNotNull(id, "Event id cannot be null");
-        this.address = AssertUtil.requireNotNull(address, "Address cannot be null");
-        this.role = AssertUtil.requireNotNull(role, "Role cannot be null");
+        this.id = Objects.requireNonNull(id, "User id cannot be null");
+        this.address = Objects.requireNonNull(address, "Address cannot be null");
+        this.role = Objects.requireNonNull(role, "Role cannot be null");
         //...
     }
 
