@@ -36,11 +36,12 @@ Opinionated skills for building, verifying, and maintaining Java and Spring Boot
 
 ## Spec Driven Development Skills
 
-Skills for clarifying requirements and writing specs before implementation.
+Skills for clarifying requirements, writing specs, and implementing them.
 
 | Skill | Scope |
 |---|---|
 | [`spec-writer`](skills/spec-writer) | Interview to clarify intent, then write behavioral requirements and acceptance criteria |
+| [`spec-impl`](skills/spec-impl) | Implement a user-supplied spec with tests, resolving ambiguities first and tracking status if present |
 
 ## Maintenance Skills
 
